@@ -31,6 +31,7 @@ public class Cartao {
     private String insumoId;
     private String insumoNome;
     private int urgencia;
+    private int quantidade; // unidades do insumo pedidas (1 a Constantes.QUANTIDADE_MAXIMA)
     private String status;
     private String abertoPor;
 
@@ -44,12 +45,13 @@ public class Cartao {
     }
 
     public Cartao(String postoId, String postoNome, String insumoId, String insumoNome,
-                  int urgencia, String abertoPor) {
+                  int urgencia, int quantidade, String abertoPor) {
         this.postoId = postoId;
         this.postoNome = postoNome;
         this.insumoId = insumoId;
         this.insumoNome = insumoNome;
         this.urgencia = urgencia;
+        this.quantidade = quantidade;
         this.abertoPor = abertoPor;
         this.status = Status.ABERTO;
     }
@@ -66,6 +68,7 @@ public class Cartao {
         dados.put(Constantes.CAMPO_INSUMO_ID, insumoId);
         dados.put(Constantes.CAMPO_INSUMO_NOME, insumoNome);
         dados.put(Constantes.CAMPO_URGENCIA, urgencia);
+        dados.put(Constantes.CAMPO_QUANTIDADE, quantidade);
         dados.put(Constantes.CAMPO_STATUS, status);
         dados.put(Constantes.CAMPO_ABERTO_POR, abertoPor);
         dados.put(Constantes.CAMPO_ABERTO_EM, abertoEm);
@@ -121,6 +124,14 @@ public class Cartao {
 
     public void setUrgencia(int urgencia) {
         this.urgencia = urgencia;
+    }
+
+    public int getQuantidade() {
+        return quantidade;
+    }
+
+    public void setQuantidade(int quantidade) {
+        this.quantidade = quantidade;
     }
 
     public String getStatus() {

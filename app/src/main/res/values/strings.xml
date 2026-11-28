@@ -64,6 +64,38 @@
     <string name="btn_salvar">Salvar</string>
     <string name="msg_posto_salvo">Posto salvo com sucesso</string>
 
+    <!-- Operadores do posto (vínculo feito pela logística) -->
+    <string name="posto_form_operadores">Operadores deste posto</string>
+    <string name="posto_form_sem_operadores">Nenhum operador vinculado.</string>
+    <string name="posto_form_operadores_salvar_antes">Salve o posto primeiro; depois abra-o de novo para vincular operadores.</string>
+    <string name="btn_vincular_operador">Vincular operador</string>
+    <string name="dialogo_vincular_titulo">Escolha o operador</string>
+    <string name="operador_sem_posto_rotulo">sem posto</string>
+    <string name="operador_em_posto_rotulo">em %1$s</string>
+    <string name="dialogo_mover_titulo">Mover operador?</string>
+    <string name="dialogo_mover_mensagem">%1$s está vinculado ao posto %2$s. Ao continuar, ele passa a pertencer a este posto.</string>
+    <string name="btn_mover">Mover</string>
+    <string name="dialogo_desvincular_titulo">Desvincular operador?</string>
+    <string name="dialogo_desvincular_mensagem">%1$s ficará sem posto e não conseguirá abrir pedidos até ser vinculado de novo.</string>
+    <string name="btn_desvincular">Desvincular</string>
+    <string name="msg_nenhum_operador_disponivel">Nenhum outro operador cadastrado. O perfil "operador" é liberado pelo console.</string>
+    <string name="msg_operador_vinculado">Operador vinculado ao posto</string>
+    <string name="msg_operador_desvinculado">Operador desvinculado</string>
+    <string name="cd_icone_operador">Ícone de operador</string>
+    <string name="cd_desvincular_operador">Desvincular operador</string>
+    <string name="usuario_sem_nome">Usuário sem nome</string>
+
+    <!-- Cadastros pendentes (logística libera operadores) -->
+    <string name="menu_cadastros">Cadastros pendentes</string>
+    <string name="pendentes_titulo">Cadastros pendentes</string>
+    <string name="pendentes_vazio">Nenhum cadastro pendente</string>
+    <string name="pendentes_vazio_dica">Quando alguém se cadastrar no app, aparece aqui para você liberar.</string>
+    <string name="btn_liberar">Liberar</string>
+    <string name="dialogo_liberar_titulo">Liberar %1$s como operador no posto:</string>
+    <string name="opcao_posto_depois">Escolher o posto depois</string>
+    <string name="msg_cadastro_liberado_com_posto">Operador liberado e vinculado ao posto</string>
+    <string name="msg_cadastro_liberado_sem_posto">Operador liberado. Vincule um posto pelo formulário do posto.</string>
+
     <!-- Operador (C2, C5) -->
     <string name="operador_titulo">Meus pedidos</string>
     <string name="operador_rotulo_posto">Seu posto</string>
@@ -79,6 +111,9 @@
     <string name="novo_cartao_titulo">Novo pedido de reposição</string>
     <string name="novo_cartao_instrucao">Escolha o insumo que está acabando e a urgência. A logística verá o pedido na hora.</string>
     <string name="hint_insumo">Insumo</string>
+    <string name="hint_quantidade">Quantidade</string>
+    <string name="ajuda_quantidade">Quantas unidades você precisa</string>
+    <string name="insumo_com_quantidade">%1$s · %2$d un.</string>
     <string name="label_urgencia">Urgência</string>
     <string name="urgencia_normal">Normal</string>
     <string name="urgencia_alta">Alta</string>
@@ -121,6 +156,7 @@
     <string name="erro_posto_sem_insumos">Adicione pelo menos um insumo</string>
     <string name="erro_escolha_insumo">Escolha um insumo</string>
     <string name="erro_escolha_urgencia">Escolha a urgência</string>
+    <string name="erro_quantidade">Informe uma quantidade de 1 a 9999</string>
 
     <!-- Regras de negócio (C3) -->
     <string name="erro_cartao_duplicado">Já existe um pedido em andamento para este insumo</string>
@@ -133,5 +169,6 @@
     <string name="erro_fb_email_em_uso">Este e-mail já está cadastrado</string>
     <string name="erro_fb_permissao_negada">Você não tem permissão para esta ação</string>
     <string name="erro_fb_sem_conexao">Sem conexão com a internet. Tente de novo.</string>
+    <string name="erro_fb_indice_faltando">O banco de dados ainda não está configurado (índice do Firestore faltando). Avise o responsável.</string>
     <string name="erro_generico">Algo deu errado. Tente novamente.</string>
 </resources>

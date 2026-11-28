@@ -21,7 +21,9 @@ import com.techinova.kanban.model.Insumo;
 import com.techinova.kanban.model.Posto;
 import com.techinova.kanban.model.Status;
 import com.techinova.kanban.ui.auth.LoginActivity;
+import com.techinova.kanban.util.Constantes;
 import com.techinova.kanban.util.InsetsUtil;
+import com.techinova.kanban.util.Validacao;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -70,8 +72,8 @@ public class NovoCartaoActivity extends AppCompatActivity {
         });
 
         binding.btnAbrirPedido.setOnClickListener(v -> {
-            if (!formularioValido()) return; // NC6: nada é criado se faltar algo
-            viewModel.abrirPedido();          // C2 + C3
+            if (!formularioValido()) return;        // NC6: nada é criado se faltar algo
+            viewModel.abrirPedido(lerQuantidade());  // C2 + C3
         });
     }
 
@@ -87,6 +89,14 @@ public class NovoCartaoActivity extends AppCompatActivity {
             binding.tilInsumo.setError(null);
         }
 
+        int quantidade = lerQuantidade();
+        if (quantidade < 1 || quantidade > Constantes.QUANTIDADE_MAXIMA) {
+            binding.tilQuantidade.setError(getString(R.string.erro_quantidade));
+            ok = false;
+        } else {
+            binding.tilQuantidade.setError(null);
+        }
+
         Integer urgencia = viewModel.getUrgenciaSelecionada().getValue();
         if (urgencia == null || urgencia == OperadorViewModel.NENHUM) {
             binding.txtErroUrgencia.setVisibility(View.VISIBLE);
@@ -95,6 +105,15 @@ public class NovoCartaoActivity extends AppCompatActivity {
             binding.txtErroUrgencia.setVisibility(View.GONE);
         }
         return ok;
+    }
+
+    /** Quantidade digitada, ou -1 se o campo estiver vazio ou não for um número. */
+    private int lerQuantidade() {
+        try {
+            return Integer.parseInt(Validacao.texto(binding.tilQuantidade));
+        } catch (NumberFormatException e) {
+            return -1;
+        }
     }
 
     private void observarViewModel() {

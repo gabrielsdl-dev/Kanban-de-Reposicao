@@ -70,6 +70,7 @@ public class AuthViewModel extends ViewModel {
             @Override
             public void onSucesso(Usuario usuario) {
                 carregando.setValue(false);
+                repositorio.sincronizarDados(user, usuario); // nome/e-mail visíveis para a logística
 
                 if (usuario == null || TextUtils.isEmpty(usuario.getPerfil())) {
                     destino.setValue(Destino.SEM_PERFIL);

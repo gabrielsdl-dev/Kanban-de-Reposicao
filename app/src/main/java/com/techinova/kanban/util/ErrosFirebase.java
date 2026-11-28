@@ -61,6 +61,8 @@ public final class ErrosFirebase {
                     return R.string.erro_fb_permissao_negada;
                 case ALREADY_EXISTS:
                     return R.string.erro_cartao_duplicado;
+                case FAILED_PRECONDITION: // consulta precisa de índice composto (veja o link no Logcat)
+                    return R.string.erro_fb_indice_faltando;
                 case UNAVAILABLE:
                     return R.string.erro_fb_sem_conexao;
                 default:

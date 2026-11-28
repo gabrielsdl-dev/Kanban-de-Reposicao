@@ -6,8 +6,12 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.UserProfileChangeRequest;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.SetOptions;
 import com.techinova.kanban.model.Usuario;
 import com.techinova.kanban.util.Constantes;
+
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * NC1 / NC4: login, cadastro, logout e leitura do perfil (usuarios/{uid}).
@@ -57,7 +61,16 @@ public class AuthRepository {
                             .build();
 
                     user.updateProfile(req)
-                            .addOnSuccessListener(unused -> callback.onSucesso(user))
+                            .addOnSuccessListener(unused -> {
+                                // Cria usuarios/{uid} só com nome e e-mail (sem perfil = pendente).
+                                // Se falhar, não trava o cadastro: o login tenta de novo (sincronizarDados).
+                                Map<String, Object> dados = new HashMap<>();
+                                dados.put(Constantes.CAMPO_NOME, nome);
+                                dados.put(Constantes.CAMPO_EMAIL, email);
+                                db.collection(Constantes.COL_USUARIOS).document(user.getUid())
+                                        .set(dados, SetOptions.merge())
+                                        .addOnCompleteListener(t -> callback.onSucesso(user));
+                            })
                             .addOnFailureListener(callback::onErro);
                 })
                 .addOnFailureListener(callback::onErro);
@@ -73,6 +86,27 @@ public class AuthRepository {
                 .get()
                 .addOnSuccessListener(doc -> callback.onSucesso(doc.exists() ? doc.toObject(Usuario.class) : null))
                 .addOnFailureListener(callback::onErro);
+    }
+
+    /**
+     * Garante que usuarios/{uid} tenha nome e e-mail (contas criadas antes desta mudança não têm).
+     * Assim a logística vê o nome em vez do uid. Não avisa erro: é só um complemento.
+     */
+    public void sincronizarDados(FirebaseUser user, @Nullable Usuario atual) {
+        String nome = user.getDisplayName();
+        String email = user.getEmail();
+        Map<String, Object> dados = new HashMap<>();
+
+        if (atual == null || atual.getNome() == null || atual.getNome().trim().isEmpty()) {
+            if (nome != null && !nome.trim().isEmpty()) dados.put(Constantes.CAMPO_NOME, nome.trim());
+        }
+        if (atual == null || atual.getEmail() == null || atual.getEmail().trim().isEmpty()) {
+            if (email != null && !email.trim().isEmpty()) dados.put(Constantes.CAMPO_EMAIL, email.trim());
+        }
+        if (dados.isEmpty()) return;
+
+        db.collection(Constantes.COL_USUARIOS).document(user.getUid())
+                .set(dados, SetOptions.merge());
     }
 
     /** Sai da conta (item "Sair" do menu, NC1). */

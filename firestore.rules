@@ -13,10 +13,37 @@ service cloud.firestore {
       return resource.data.status == de && request.resource.data.status == para;
     }
 
-    // NC4: cada um lê só o próprio perfil; ninguém escreve pelo app.
+    // NC4: cada um lê o próprio documento; a logística lê todos (cadastros pendentes e vínculo com posto).
     match /usuarios/{uid} {
-      allow read:  if logado() && request.auth.uid == uid;
-      allow write: if false;                       // perfil só pelo console (NC4)
+      function soMuda(campos) {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos);
+      }
+      // postoId removido (desvincular) ou apontando para um posto que existe
+      function postoValido() {
+        return !('postoId' in request.resource.data)
+            || exists(/databases/$(database)/documents/postos/$(request.resource.data.postoId));
+      }
+      function perfilAtual() { return resource.data.get('perfil', ''); }
+
+      allow read: if logado() && (request.auth.uid == uid || eu().perfil == 'logistica');
+
+      // Cadastro: o próprio usuário cria o documento só com nome e e-mail (sem perfil = pendente).
+      allow create: if logado() && request.auth.uid == uid
+                    && request.resource.data.keys().hasOnly(['nome', 'email']);
+
+      allow update: if logado() && (
+          // o próprio usuário só completa nome/e-mail (nunca o perfil nem o posto)
+          (request.auth.uid == uid && soMuda(['nome', 'email']))
+          // logística: libera um cadastro pendente como OPERADOR (opcionalmente já com posto)
+          || (eu().perfil == 'logistica' && perfilAtual() == ''
+              && request.resource.data.perfil == 'operador'
+              && soMuda(['perfil', 'postoId']) && postoValido())
+          // logística: vincula/desvincula um operador de um posto
+          || (eu().perfil == 'logistica' && perfilAtual() == 'operador'
+              && soMuda(['postoId']) && postoValido())
+      );
+
+      allow delete: if false;                      // perfil "logistica" só pelo console (NC4)
     }
 
     // C1: todos leem; só a logística cadastra/edita postos e insumos.
@@ -36,7 +63,11 @@ service cloud.firestore {
                     && id == request.resource.data.postoId + '_' + request.resource.data.insumoId
                     // [acréscimo] quem abriu é quem está logado e a urgência é 1, 2 ou 3
                     && request.resource.data.abertoPor == request.auth.uid
-                    && request.resource.data.urgencia in [1, 2, 3];
+                    && request.resource.data.urgencia in [1, 2, 3]
+                    // [acréscimo] quantidade pedida: inteiro de 1 a 9999 (Constantes.QUANTIDADE_MAXIMA)
+                    && request.resource.data.quantidade is int
+                    && request.resource.data.quantidade >= 1
+                    && request.resource.data.quantidade <= 9999;
 
       // C4: só a logística move, e só para a próxima coluna.
       allow update: if logado() && eu().perfil == 'logistica'

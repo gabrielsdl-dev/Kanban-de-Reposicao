@@ -15,6 +15,7 @@ import com.techinova.kanban.R;
 import com.techinova.kanban.databinding.ActivityQuadroBinding;
 import com.techinova.kanban.databinding.LayoutCabecalhoColunaBinding;
 import com.techinova.kanban.model.Status;
+import com.techinova.kanban.ui.admin.CadastrosPendentesActivity;
 import com.techinova.kanban.ui.admin.PostosActivity;
 import com.techinova.kanban.ui.auth.LoginActivity;
 import com.techinova.kanban.util.InsetsUtil;
@@ -99,6 +100,10 @@ public class QuadroActivity extends AppCompatActivity {
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == R.id.acaoPostos) {
             startActivity(new Intent(this, PostosActivity.class));
+            return true;
+        }
+        if (item.getItemId() == R.id.acaoCadastros) {
+            startActivity(new Intent(this, CadastrosPendentesActivity.class));
             return true;
         }
         if (item.getItemId() == R.id.acaoSair) {

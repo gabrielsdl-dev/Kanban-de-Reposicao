@@ -17,6 +17,7 @@ import com.techinova.kanban.model.Insumo;
 import com.techinova.kanban.model.Posto;
 import com.techinova.kanban.model.Status;
 import com.techinova.kanban.model.Usuario;
+import com.techinova.kanban.util.Constantes;
 import com.techinova.kanban.util.ErrosFirebase;
 
 import java.util.ArrayList;
@@ -219,8 +220,10 @@ public class OperadorViewModel extends ViewModel {
     /**
      * C2 + C3: abre o pedido com o insumo e a urgência escolhidos.
      * A Activity já validou na tela; aqui conferimos de novo para nunca gravar dado inválido.
+     *
+     * @param quantidade quantas unidades do insumo o operador precisa (1 a QUANTIDADE_MAXIMA)
      */
-    public void abrirPedido() {
+    public void abrirPedido(int quantidade) {
         if (Boolean.TRUE.equals(carregando.getValue())) return; // evita toque duplo
 
         Posto p = posto.getValue();
@@ -237,6 +240,10 @@ public class OperadorViewModel extends ViewModel {
             mensagemErro.setValue(R.string.erro_escolha_urgencia);
             return;
         }
+        if (quantidade < 1 || quantidade > Constantes.QUANTIDADE_MAXIMA) {
+            mensagemErro.setValue(R.string.erro_quantidade);
+            return;
+        }
         Insumo insumo = p.getInsumos().get(indice);
         if (atual == null || insumo.getId() == null) {
             mensagemErro.setValue(R.string.erro_generico);
@@ -244,7 +251,7 @@ public class OperadorViewModel extends ViewModel {
         }
 
         Cartao cartao = new Cartao(p.getId(), p.getNome(), insumo.getId(), insumo.getNome(),
-                urgencia, atual.getUid());
+                urgencia, quantidade, atual.getUid());
 
         carregando.setValue(true);
         cartaoRepositorio.abrir(cartao, new RepositorioCallback<Void>() {
