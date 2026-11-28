@@ -1,7 +1,9 @@
+import org.gradle.kotlin.dsl.implementation
 import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.google.services)
 }
 
 // O plugin do Google Services exige o arquivo app/google-services.json (que NÃO vai para o GitHub).
@@ -56,7 +58,13 @@ android {
 }
 
 dependencies {
+    implementation("com.google.firebase:firebase-appcheck-playintegrity")
+    debugImplementation("com.google.firebase:firebase-appcheck-debug")
+
     implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.ai)
+    implementation(libs.firebase.appcheck)
+    implementation(libs.firebase.appcheck.debug)
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
 
@@ -69,4 +77,6 @@ dependencies {
     implementation(libs.androidx.lifecycle.livedata)
 
     implementation(libs.cloudinary.android)
+
+    
 }

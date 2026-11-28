@@ -1,5 +1,6 @@
 package com.techinova.kanban.ui.logistica;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -13,6 +14,7 @@ import com.techinova.kanban.R;
 import com.techinova.kanban.databinding.ActivityQuadroBinding;
 import com.techinova.kanban.databinding.LayoutCabecalhoColunaBinding;
 import com.techinova.kanban.model.Status;
+import com.techinova.kanban.ui.chat.ChatActivity;
 import com.techinova.kanban.util.InsetsUtil;
 
 import com.google.android.material.snackbar.Snackbar;
@@ -97,6 +99,9 @@ public class QuadroActivity extends AppCompatActivity {
             return true;
         }
         if (item.getItemId() == R.id.acaoSair) {
+            // TODO APAGAR A FUNÇÃO DEPOIS DO TESTE
+            startActivity(new Intent(this, ChatActivity.class));
+                        
             // TODO [NC1] Diálogo de confirmação -> viewModel.sair() -> LoginActivity
             //  (FLAG_ACTIVITY_NEW_TASK | FLAG_ACTIVITY_CLEAR_TASK) e finish().
             return true;
