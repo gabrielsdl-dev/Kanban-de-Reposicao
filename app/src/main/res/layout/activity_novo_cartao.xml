@@ -76,6 +76,25 @@
                     android:inputType="none" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <!-- Quantidade de unidades que o operador precisa (1 a 9999) -->
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilQuantidade"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/margem_padrao"
+                android:hint="@string/hint_quantidade"
+                app:helperText="@string/ajuda_quantidade">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/edtQuantidade"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionDone"
+                    android:inputType="number"
+                    android:maxLength="4" />
+            </com.google.android.material.textfield.TextInputLayout>
+
             <TextView
                 style="@style/Widget.Kanban.RotuloSecao"
                 android:layout_width="match_parent"

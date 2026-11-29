@@ -10,10 +10,14 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.techinova.kanban.R;
 import com.techinova.kanban.databinding.ActivityQuadroBinding;
 import com.techinova.kanban.databinding.LayoutCabecalhoColunaBinding;
 import com.techinova.kanban.model.Status;
+import com.techinova.kanban.ui.admin.CadastrosPendentesActivity;
+import com.techinova.kanban.ui.admin.PostosActivity;
+import com.techinova.kanban.ui.auth.LoginActivity;
 import com.techinova.kanban.ui.chat.ChatActivity;
 import com.techinova.kanban.util.InsetsUtil;
 
@@ -92,13 +96,30 @@ public class QuadroActivity extends AppCompatActivity {
         return true;
     }
 
+
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == R.id.acaoPostos) {
-            // TODO [C1] startActivity(new Intent(this, PostosActivity.class));
+            startActivity(new Intent(this, PostosActivity.class));
+            return true;
+        }
+        if (item.getItemId() == R.id.acaoCadastros) {
+            startActivity(new Intent(this, CadastrosPendentesActivity.class));
             return true;
         }
         if (item.getItemId() == R.id.acaoSair) {
+            new MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.dialogo_sair_titulo) // Ou "Sair da conta"
+                    .setMessage(R.string.dialogo_sair_mensagem) // Ou "Deseja realmente sair da sua conta?"
+                    .setNegativeButton(R.string.cancelar, null) // Ou "Cancelar"
+                    .setPositiveButton(R.string.dialogo_sair_titulo, (dialog, which) -> {
+                        viewModel.sair();
+                        Intent intent = new Intent(this, LoginActivity.class);
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                        startActivity(intent);
+                        finish();
+                    })
+                    .show();
             // TODO APAGAR A FUNÇÃO DEPOIS DO TESTE
             startActivity(new Intent(this, ChatActivity.class));
                         

@@ -19,6 +19,7 @@ public final class Constantes {
     public static final String CAMPO_NOME = "nome";
     public static final String CAMPO_PERFIL = "perfil";
     public static final String CAMPO_POSTO_ID = "postoId";
+    public static final String CAMPO_EMAIL = "email";
 
     // ---- Campos de postos/{postoId} ----
     public static final String CAMPO_INSUMOS = "insumos";
@@ -30,6 +31,7 @@ public final class Constantes {
     public static final String CAMPO_INSUMO_ID = "insumoId";
     public static final String CAMPO_INSUMO_NOME = "insumoNome";
     public static final String CAMPO_URGENCIA = "urgencia";
+    public static final String CAMPO_QUANTIDADE = "quantidade";
     public static final String CAMPO_STATUS = "status";
     public static final String CAMPO_ABERTO_POR = "abertoPor";
     public static final String CAMPO_ABERTO_EM = "abertoEm";
@@ -48,6 +50,8 @@ public final class Constantes {
     // ---- Regras ----
     /** O Firebase Auth exige no mínimo 6 caracteres. */
     public static final int SENHA_TAMANHO_MINIMO = 6;
+    /** Quantidade pedida em um cartão vai de 1 até este valor (igual ao firestore.rules). */
+    public static final int QUANTIDADE_MAXIMA = 9999;
     /** Intervalo do timer que atualiza o "há X min" (C6). */
     public static final long INTERVALO_ATUALIZACAO_MS = 30_000L;
     /** Separador do id do cartão: postoId + "_" + insumoId (C3). */

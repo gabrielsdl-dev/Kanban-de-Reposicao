@@ -60,7 +60,10 @@ public class CartaoAdapter extends RecyclerView.Adapter<CartaoAdapter.ViewHolder
         Context ctx = b.getRoot().getContext();
 
         b.txtPosto.setText(cartao.getPostoNome());
-        b.txtInsumo.setText(cartao.getInsumoNome());
+        // Pedidos antigos não têm quantidade (0): mostra só o nome
+        b.txtInsumo.setText(cartao.getQuantidade() > 0
+                ? ctx.getString(R.string.insumo_com_quantidade, cartao.getInsumoNome(), cartao.getQuantidade())
+                : cartao.getInsumoNome());
 
         // Urgência
         int urgencia = cartao.getUrgencia();

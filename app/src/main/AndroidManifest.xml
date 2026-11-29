@@ -40,6 +40,10 @@
             android:name=".ui.admin.PostoFormActivity"
             android:exported="false"
             android:parentActivityName=".ui.admin.PostosActivity" />
+        <activity
+            android:name=".ui.admin.CadastrosPendentesActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.logistica.QuadroActivity" />
 
         <!-- Operador -->
         <activity android:name=".ui.operador.OperadorActivity" android:exported="false" />

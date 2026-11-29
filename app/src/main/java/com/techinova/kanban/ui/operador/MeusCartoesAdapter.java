@@ -8,6 +8,7 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.techinova.kanban.R;
 import com.techinova.kanban.databinding.ItemMeuCartaoBinding;
 import com.techinova.kanban.model.Cartao;
 import com.techinova.kanban.model.Status;
@@ -54,7 +55,10 @@ public class MeusCartoesAdapter extends RecyclerView.Adapter<MeusCartoesAdapter.
         ItemMeuCartaoBinding b = holder.binding;
         Context ctx = b.getRoot().getContext();
 
-        b.txtInsumo.setText(cartao.getInsumoNome());
+        // Pedidos antigos não têm quantidade (0): mostra só o nome
+        b.txtInsumo.setText(cartao.getQuantidade() > 0
+                ? ctx.getString(R.string.insumo_com_quantidade, cartao.getInsumoNome(), cartao.getQuantidade())
+                : cartao.getInsumoNome());
         b.txtTempo.setText(TempoUtil.formatarDecorrido(ctx, cartao.getAbertoEm()));
 
         // Urgência: barra lateral + chip colorido
