@@ -97,4 +97,17 @@
         android:layout_margin="@dimen/margem_padrao"
         android:text="@string/btn_novo_pedido"
         app:icon="@drawable/ic_adicionar" />
+
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        android:id="@+id/fabChat"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="@dimen/margem_padrao"
+        android:layout_marginBottom="88dp"
+        android:text="Assistente"
+        app:icon="@drawable/ic_chat"
+        app:backgroundTint="@color/azul_industrial"
+        app:iconTint="@android:color/white"
+        android:textColor="@android:color/white" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

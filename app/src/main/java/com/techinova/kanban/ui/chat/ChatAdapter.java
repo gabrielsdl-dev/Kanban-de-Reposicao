@@ -54,6 +54,12 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.ViewHolder> {
         b.txtMensagem.setLayoutParams(lp);
     }
 
+    public void definirLista(List<MensagemChat> novas) {
+        mensagens.clear();
+        mensagens.addAll(novas);
+        notifyDataSetChanged();
+    }
+
     @Override
     public int getItemCount() {
         return mensagens.size();

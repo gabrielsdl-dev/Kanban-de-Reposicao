@@ -58,15 +58,14 @@ android {
 }
 
 dependencies {
-    implementation("com.google.firebase:firebase-appcheck-playintegrity")
-    debugImplementation("com.google.firebase:firebase-appcheck-debug")
-
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.ai)
     implementation(libs.firebase.appcheck)
     implementation(libs.firebase.appcheck.debug)
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
+
+    implementation("com.google.guava:guava:33.0.0-android")
 
     implementation(libs.material)
     implementation(libs.androidx.appcompat)
@@ -77,6 +76,4 @@ dependencies {
     implementation(libs.androidx.lifecycle.livedata)
 
     implementation(libs.cloudinary.android)
-
-    
 }

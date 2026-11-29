@@ -13,8 +13,6 @@ public class KanbanApp extends Application {
         super.onCreate();
         FirebaseApp.initializeApp(this);
 
-        System.setProperty("firebase.appcheck.debug.secret", "D1B68266-0E96-4F01-9168-8DC05C91208C");
-
         FirebaseAppCheck.getInstance().installAppCheckProviderFactory(
                 DebugAppCheckProviderFactory.getInstance());
     }

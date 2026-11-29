@@ -19,6 +19,7 @@ import com.techinova.kanban.databinding.ActivityOperadorBinding;
 import com.techinova.kanban.model.Cartao;
 import com.techinova.kanban.model.Posto;
 import com.techinova.kanban.ui.auth.LoginActivity;
+import com.techinova.kanban.ui.chat.ChatActivity;
 import com.techinova.kanban.util.Constantes;
 import com.techinova.kanban.util.InsetsUtil;
 
@@ -67,6 +68,9 @@ public class OperadorActivity extends AppCompatActivity {
 
         binding.fabNovoPedido.setOnClickListener(v ->
                 startActivity(new Intent(this, NovoCartaoActivity.class)));
+
+        binding.fabChat.setOnClickListener(v ->
+                startActivity(new Intent(this, ChatActivity.class)));
 
         viewModel.carregarUsuarioEPosto(); // nome do posto no cabeçalho + postoId
 
