@@ -1,7 +1,9 @@
+import org.gradle.kotlin.dsl.implementation
 import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.google.services)
 }
 
 // O plugin do Google Services exige o arquivo app/google-services.json (que NÃO vai para o GitHub).
@@ -57,8 +59,13 @@ android {
 
 dependencies {
     implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.ai)
+    implementation(libs.firebase.appcheck)
+    implementation(libs.firebase.appcheck.debug)
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
+
+    implementation("com.google.guava:guava:33.0.0-android")
 
     implementation(libs.material)
     implementation(libs.androidx.appcompat)

@@ -1,5 +1,6 @@
 package com.techinova.kanban.ui.logistica;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -9,11 +10,18 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.techinova.kanban.R;
 import com.techinova.kanban.databinding.ActivityQuadroBinding;
 import com.techinova.kanban.databinding.LayoutCabecalhoColunaBinding;
 import com.techinova.kanban.model.Status;
+import com.techinova.kanban.ui.admin.CadastrosPendentesActivity;
+import com.techinova.kanban.ui.admin.OperadoresActivity;
+import com.techinova.kanban.ui.admin.PostosActivity;
+import com.techinova.kanban.ui.auth.LoginActivity;
 import com.techinova.kanban.util.InsetsUtil;
+
+import com.google.android.material.snackbar.Snackbar;
 
 /**
  * C4 / NC2: quadro da logística no estilo Trello — as colunas Aberto, Em rota e Entregue
@@ -67,12 +75,19 @@ public class QuadroActivity extends AppCompatActivity {
     }
 
     private void observarViewModel() {
-        // TODO [C4] Contador no cabeçalho de cada coluna. Para cada coluna:
-        //  viewModel.getCartoes(Status.ABERTO).observe(this, lista ->
-        //      binding.cabecalhoAberto.txtContador.setText(String.valueOf(lista.size())));
-        //  (repita para Status.EM_ROTA -> binding.cabecalhoEmRota
-        //   e Status.ENTREGUE -> binding.cabecalhoEntregue)
-        // TODO [C4] viewModel.getMensagemErro().observe(...) -> Snackbar + limparMensagem().
+        viewModel.getCartoes(Status.ABERTO).observe(this, lista ->
+                binding.cabecalhoAberto.txtContador.setText(String.valueOf(lista.size())));
+        viewModel.getCartoes(Status.EM_ROTA).observe(this, lista ->
+                binding.cabecalhoEmRota.txtContador.setText(String.valueOf(lista.size())));
+        viewModel.getCartoes(Status.ENTREGUE).observe(this, lista ->
+                binding.cabecalhoEntregue.txtContador.setText(String.valueOf(lista.size())));
+
+        viewModel.getMensagemErro().observe(this, mensagem -> {
+            if(mensagem != null) {
+                Snackbar.make(binding.getRoot(), mensagem, Snackbar.LENGTH_LONG).show();
+                viewModel.limparMensagem();
+            }
+        });
     }
 
     @Override
@@ -81,15 +96,34 @@ public class QuadroActivity extends AppCompatActivity {
         return true;
     }
 
+
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == R.id.acaoPostos) {
-            // TODO [C1] startActivity(new Intent(this, PostosActivity.class));
+            startActivity(new Intent(this, PostosActivity.class));
+            return true;
+        }
+        if (item.getItemId() == R.id.acaoOperadores) {
+            startActivity(new Intent(this, OperadoresActivity.class));
+            return true;
+        }
+        if (item.getItemId() == R.id.acaoCadastros) {
+            startActivity(new Intent(this, CadastrosPendentesActivity.class));
             return true;
         }
         if (item.getItemId() == R.id.acaoSair) {
-            // TODO [NC1] Diálogo de confirmação -> viewModel.sair() -> LoginActivity
-            //  (FLAG_ACTIVITY_NEW_TASK | FLAG_ACTIVITY_CLEAR_TASK) e finish().
+            new MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.dialogo_sair_titulo) // Ou "Sair da conta"
+                    .setMessage(R.string.dialogo_sair_mensagem) // Ou "Deseja realmente sair da sua conta?"
+                    .setNegativeButton(R.string.cancelar, null) // Ou "Cancelar"
+                    .setPositiveButton(R.string.dialogo_sair_titulo, (dialog, which) -> {
+                        viewModel.sair();
+                        Intent intent = new Intent(this, LoginActivity.class);
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                        startActivity(intent);
+                        finish();
+                    })
+                    .show();
             return true;
         }
         return super.onOptionsItemSelected(item);

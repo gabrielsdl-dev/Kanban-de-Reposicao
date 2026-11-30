@@ -5,6 +5,7 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application
+        android:name=".KanbanApp"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -39,6 +40,14 @@
             android:name=".ui.admin.PostoFormActivity"
             android:exported="false"
             android:parentActivityName=".ui.admin.PostosActivity" />
+        <activity
+            android:name=".ui.admin.OperadoresActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.logistica.QuadroActivity" />
+        <activity
+            android:name=".ui.admin.CadastrosPendentesActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.logistica.QuadroActivity" />
 
         <!-- Operador -->
         <activity android:name=".ui.operador.OperadorActivity" android:exported="false" />
@@ -46,6 +55,12 @@
             android:name=".ui.operador.NovoCartaoActivity"
             android:exported="false"
             android:parentActivityName=".ui.operador.OperadorActivity" />
+
+        <!-- Chatbot -->
+        <activity
+
+            android:name=".ui.chat.ChatActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

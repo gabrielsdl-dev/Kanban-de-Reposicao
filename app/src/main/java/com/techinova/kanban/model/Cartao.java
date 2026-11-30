@@ -31,6 +31,7 @@ public class Cartao {
     private String insumoId;
     private String insumoNome;
     private int urgencia;
+    private int quantidade; // unidades do insumo pedidas (1 a Constantes.QUANTIDADE_MAXIMA)
     private String status;
     private String abertoPor;
 
@@ -38,18 +39,22 @@ public class Cartao {
     private Timestamp abertoEm;
     private Timestamp emRotaEm;
     private Timestamp entregueEm;
+    /** Quem da logística colocou em rota (uid e nome), para os colegas saberem quem está atendendo. */
+    private String emRotaPor;
+    private String emRotaPorNome;
 
     /** Construtor vazio obrigatório para o Firestore. */
     public Cartao() {
     }
 
     public Cartao(String postoId, String postoNome, String insumoId, String insumoNome,
-                  int urgencia, String abertoPor) {
+                  int urgencia, int quantidade, String abertoPor) {
         this.postoId = postoId;
         this.postoNome = postoNome;
         this.insumoId = insumoId;
         this.insumoNome = insumoNome;
         this.urgencia = urgencia;
+        this.quantidade = quantidade;
         this.abertoPor = abertoPor;
         this.status = Status.ABERTO;
     }
@@ -66,11 +71,14 @@ public class Cartao {
         dados.put(Constantes.CAMPO_INSUMO_ID, insumoId);
         dados.put(Constantes.CAMPO_INSUMO_NOME, insumoNome);
         dados.put(Constantes.CAMPO_URGENCIA, urgencia);
+        dados.put(Constantes.CAMPO_QUANTIDADE, quantidade);
         dados.put(Constantes.CAMPO_STATUS, status);
         dados.put(Constantes.CAMPO_ABERTO_POR, abertoPor);
         dados.put(Constantes.CAMPO_ABERTO_EM, abertoEm);
         dados.put(Constantes.CAMPO_EM_ROTA_EM, emRotaEm);
         dados.put(Constantes.CAMPO_ENTREGUE_EM, entregueEm);
+        dados.put(Constantes.CAMPO_EM_ROTA_POR, emRotaPor);
+        dados.put(Constantes.CAMPO_EM_ROTA_POR_NOME, emRotaPorNome);
         dados.put(Constantes.CAMPO_CONCLUIDO_EM, FieldValue.serverTimestamp());
         return dados;
     }
@@ -123,6 +131,14 @@ public class Cartao {
         this.urgencia = urgencia;
     }
 
+    public int getQuantidade() {
+        return quantidade;
+    }
+
+    public void setQuantidade(int quantidade) {
+        this.quantidade = quantidade;
+    }
+
     public String getStatus() {
         return status;
     }
@@ -161,5 +177,21 @@ public class Cartao {
 
     public void setEntregueEm(Timestamp entregueEm) {
         this.entregueEm = entregueEm;
+    }
+
+    public String getEmRotaPor() {
+        return emRotaPor;
+    }
+
+    public void setEmRotaPor(String emRotaPor) {
+        this.emRotaPor = emRotaPor;
+    }
+
+    public String getEmRotaPorNome() {
+        return emRotaPorNome;
+    }
+
+    public void setEmRotaPorNome(String emRotaPorNome) {
+        this.emRotaPorNome = emRotaPorNome;
     }
 }

@@ -1,7 +1,8 @@
 rules_version = '2';
 
 // Regras do Kanban de Reposição (NC3).
-// Perfis em usuarios/{uid}.perfil: "operador" ou "logistica" (definidos SOMENTE pelo console, NC4).
+// Perfis em usuarios/{uid}.perfil: "operador" ou "logistica". O usuário só SOLICITA no cadastro
+// (perfilSolicitado); quem libera é a logística pelo app ou o console (NC4).
 // Publicar: Console do Firebase > Firestore Database > Regras (colar e Publicar),
 // ou pela CLI: firebase deploy --only firestore:rules
 service cloud.firestore {
@@ -13,13 +14,61 @@ service cloud.firestore {
       return resource.data.status == de && request.resource.data.status == para;
     }
 
-    // NC4: cada um lê só o próprio perfil; ninguém escreve pelo app.
+    // NC4: cada um lê o próprio documento; a logística lê todos (cadastros pendentes e vínculo com posto).
     match /usuarios/{uid} {
-      allow read:  if logado() && request.auth.uid == uid;
-      allow write: if false;                       // perfil só pelo console (NC4)
+      function soMuda(campos) {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos);
+      }
+      // postoId removido (desvincular) ou apontando para um posto que existe
+      function postoValido() {
+        return !('postoId' in request.resource.data)
+            || exists(/databases/$(database)/documents/postos/$(request.resource.data.postoId));
+      }
+      function perfilAtual() { return resource.data.get('perfil', ''); }
+      function excluido() { return resource.data.get('excluido', false) == true; }
+      // pendente = sem perfil e não excluído
+      function pendente() { return perfilAtual() == '' && !excluido(); }
+
+      allow read: if logado() && (request.auth.uid == uid || eu().perfil == 'logistica');
+
+      // Cadastro: o próprio usuário cria o documento com nome, e-mail e o perfil SOLICITADO.
+      // O campo "perfil" (o que vale de verdade) nunca pode ser gravado pelo próprio usuário.
+      allow create: if logado() && request.auth.uid == uid
+                    && request.resource.data.keys().hasOnly(['nome', 'email', 'perfilSolicitado'])
+                    && request.resource.data.get('perfilSolicitado', 'operador') in ['operador', 'logistica'];
+
+      allow update: if logado() && (
+          // o próprio usuário só completa nome/e-mail (nunca perfil, posto ou a marca de excluído)
+          (request.auth.uid == uid && soMuda(['nome', 'email']))
+          // logística: libera um cadastro pendente como OPERADOR (opcionalmente já com posto)
+          || (eu().perfil == 'logistica' && pendente()
+              && request.resource.data.perfil == 'operador'
+              && soMuda(['perfil', 'postoId']) && postoValido())
+          // logística: libera um cadastro pendente como LOGÍSTICA (o app pede a senha antes)
+          || (eu().perfil == 'logistica' && pendente()
+              && request.resource.data.perfil == 'logistica'
+              && soMuda(['perfil']))
+          // logística: vincula/desvincula um operador de um posto
+          || (eu().perfil == 'logistica' && perfilAtual() == 'operador'
+              && soMuda(['postoId']) && postoValido())
+          // logística: exclui (bloqueia) um operador ou recusa um cadastro pendente.
+          // Tira perfil e posto, marca excluido e registra quem excluiu. Outra logística não pode ser excluída pelo app.
+          || (eu().perfil == 'logistica' && request.auth.uid != uid
+              && !excluido() && perfilAtual() in ['', 'operador']
+              && soMuda(['excluido', 'excluidoPor', 'excluidoEm', 'perfil', 'postoId'])
+              && request.resource.data.excluido == true
+              && request.resource.data.excluidoPor == request.auth.uid
+              && request.resource.data.excluidoEm == request.time
+              && !('perfil' in request.resource.data)
+              && !('postoId' in request.resource.data))
+      );
+
+      // Apagar o documento faria a pessoa voltar como "pendente" no próximo login; por isso se usa a marca "excluido".
+      allow delete: if false;
     }
 
-    // C1: todos leem; só a logística cadastra/edita postos e insumos.
+    // C1: todos leem; só a logística cadastra/edita/exclui postos e insumos.
+    // (A exclusão no app pede a senha e recusa se o posto tiver pedidos em andamento.)
     match /postos/{id} {
       allow read:  if logado();
       allow write: if logado() && eu().perfil == 'logistica';
@@ -36,14 +85,27 @@ service cloud.firestore {
                     && id == request.resource.data.postoId + '_' + request.resource.data.insumoId
                     // [acréscimo] quem abriu é quem está logado e a urgência é 1, 2 ou 3
                     && request.resource.data.abertoPor == request.auth.uid
-                    && request.resource.data.urgencia in [1, 2, 3];
+                    && request.resource.data.urgencia in [1, 2, 3]
+                    // [acréscimo] quantidade pedida: inteiro de 1 a 9999 (Constantes.QUANTIDADE_MAXIMA)
+                    && request.resource.data.quantidade is int
+                    && request.resource.data.quantidade >= 1
+                    && request.resource.data.quantidade <= 9999;
 
       // C4: só a logística move, e só para a próxima coluna.
-      allow update: if logado() && eu().perfil == 'logistica'
-                    && (muda('aberto', 'em_rota') || muda('em_rota', 'entregue'))
-                    // [acréscimo] só pode alterar o status e os horários das etapas
-                    && request.resource.data.diff(resource.data).affectedKeys()
-                         .hasOnly(['status', 'emRotaEm', 'entregueEm']);
+      // Como só aceita a partir do status ATUAL, dois cliques simultâneos nunca pulam etapa:
+      // o segundo é recusado (o app usa transação e mostra "já foi atualizado por outra pessoa").
+      allow update: if logado() && eu().perfil == 'logistica' && (
+          // aberto -> em_rota: grava o horário e QUEM pegou o pedido (tem que ser quem está logado)
+          (muda('aberto', 'em_rota')
+              && request.resource.data.diff(resource.data).affectedKeys()
+                   .hasOnly(['status', 'emRotaEm', 'emRotaPor', 'emRotaPorNome'])
+              && request.resource.data.emRotaPor == request.auth.uid
+              && request.resource.data.get('emRotaPorNome', '') is string)
+          // em_rota -> entregue: só o status e o horário
+          || (muda('em_rota', 'entregue')
+              && request.resource.data.diff(resource.data).affectedKeys()
+                   .hasOnly(['status', 'entregueEm']))
+      );
 
       // C5: operador do posto apaga o cartão entregue (junto com o create em historico, no mesmo batch).
       allow delete: if logado() && eu().perfil == 'operador'

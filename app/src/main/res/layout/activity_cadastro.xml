@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- NC1 / NC4 / NC6 / NC7: Cadastro. NÃO existe campo de perfil: ele é definido no console. -->
+<!-- NC1 / NC4 / NC6 / NC7: Cadastro. A pessoa só SOLICITA o perfil; quem libera é a logística. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/raiz"
@@ -116,6 +116,51 @@
                     android:imeOptions="actionDone"
                     android:inputType="textPassword" />
             </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Perfil SOLICITADO: a logística confirma depois em Cadastros pendentes (NC4). -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/margem_grande"
+                android:text="@string/cadastro_pergunta_perfil"
+                android:textAppearance="?attr/textAppearanceTitleSmall"
+                android:textColor="?attr/colorOnSurface" />
+
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/grupoPerfil"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/margem_pequena"
+                app:singleSelection="true">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPerfilOperador"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/perfil_operador"
+                    app:icon="@drawable/ic_fabrica" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPerfilLogistica"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/perfil_logistica"
+                    app:icon="@drawable/ic_caminhao" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
+            <TextView
+                android:id="@+id/txtErroPerfil"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/margem_minima"
+                android:text="@string/erro_escolha_perfil"
+                android:textColor="?attr/colorError"
+                android:textSize="@dimen/texto_secundario"
+                android:visibility="gone" />
 
             <!-- Aviso: o perfil é liberado pelo responsável (NC4) -->
             <com.google.android.material.card.MaterialCardView

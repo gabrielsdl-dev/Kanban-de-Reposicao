@@ -60,7 +60,10 @@ public class CartaoAdapter extends RecyclerView.Adapter<CartaoAdapter.ViewHolder
         Context ctx = b.getRoot().getContext();
 
         b.txtPosto.setText(cartao.getPostoNome());
-        b.txtInsumo.setText(cartao.getInsumoNome());
+        // Pedidos antigos não têm quantidade (0): mostra só o nome
+        b.txtInsumo.setText(cartao.getQuantidade() > 0
+                ? ctx.getString(R.string.insumo_com_quantidade, cartao.getInsumoNome(), cartao.getQuantidade())
+                : cartao.getInsumoNome());
 
         // Urgência
         int urgencia = cartao.getUrgencia();
@@ -78,6 +81,20 @@ public class CartaoAdapter extends RecyclerView.Adapter<CartaoAdapter.ViewHolder
 
         // Botão de ação conforme o status
         String status = cartao.getStatus();
+
+        // Quem pegou o pedido (gravado ao colocar em rota), para os colegas não atenderem em dobro
+        String responsavel = cartao.getEmRotaPorNome();
+        boolean temResponsavel = responsavel != null && !responsavel.trim().isEmpty();
+        if (temResponsavel && Status.EM_ROTA.equals(status)) {
+            b.txtResponsavel.setText(ctx.getString(R.string.cartao_em_rota_por, responsavel));
+            b.txtResponsavel.setVisibility(View.VISIBLE);
+        } else if (temResponsavel && Status.ENTREGUE.equals(status)) {
+            b.txtResponsavel.setText(ctx.getString(R.string.cartao_atendido_por, responsavel));
+            b.txtResponsavel.setVisibility(View.VISIBLE);
+        } else {
+            b.txtResponsavel.setVisibility(View.GONE);
+        }
+
         if (Status.ABERTO.equals(status)) {
             b.btnAcao.setVisibility(View.VISIBLE);
             b.btnAcao.setText(R.string.btn_saiu_entrega);

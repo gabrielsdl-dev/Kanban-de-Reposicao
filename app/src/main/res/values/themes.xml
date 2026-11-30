@@ -43,11 +43,20 @@
         <item name="subtitleTextColor">@color/azul_container</item>
         <item name="navigationIconTint">@color/branco</item>
         <item name="android:theme">@style/ThemeOverlay.Kanban.Toolbar</item>
+        <!-- Menu dos "3 pontinhos": sem isto ele herdava o texto branco da toolbar sobre fundo branco -->
+        <item name="popupTheme">@style/ThemeOverlay.Kanban.Popup</item>
     </style>
 
     <style name="ThemeOverlay.Kanban.Toolbar" parent="ThemeOverlay.Material3.Dark.ActionBar">
         <item name="colorControlNormal">@color/branco</item>
         <item name="android:textColorPrimary">@color/branco</item>
+    </style>
+
+    <!-- Menu flutuante da toolbar: fundo e texto do tema do app (claro ou escuro) -->
+    <style name="ThemeOverlay.Kanban.Popup" parent="ThemeOverlay.Material3">
+        <item name="android:colorBackground">?attr/colorSurface</item>
+        <item name="android:textColorPrimary">?attr/colorOnSurface</item>
+        <item name="android:textColorSecondary">?attr/colorOnSurfaceVariant</item>
     </style>
 
     <style name="Widget.Kanban.FAB" parent="Widget.Material3.FloatingActionButton.Primary">
