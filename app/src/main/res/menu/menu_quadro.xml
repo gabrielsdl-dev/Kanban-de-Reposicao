@@ -7,6 +7,11 @@
         android:title="@string/menu_postos"
         app:showAsAction="ifRoom|withText" />
     <item
+        android:id="@+id/acaoOperadores"
+        android:icon="@drawable/ic_pessoa"
+        android:title="@string/menu_operadores"
+        app:showAsAction="ifRoom" />
+    <item
         android:id="@+id/acaoCadastros"
         android:icon="@drawable/ic_pessoa_adicionar"
         android:title="@string/menu_cadastros"

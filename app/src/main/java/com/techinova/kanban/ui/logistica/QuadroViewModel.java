@@ -4,7 +4,9 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
+import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.ListenerRegistration;
+import com.techinova.kanban.R;
 import com.techinova.kanban.data.AuthRepository;
 import com.techinova.kanban.data.CartaoRepository;
 import com.techinova.kanban.model.Cartao;
@@ -80,7 +82,9 @@ public class QuadroViewModel extends ViewModel {
 
     /** C4: botão "Saiu para entrega" / "Marcar entregue" do cartão. */
     public void avancar(Cartao cartao) {
-        repositorio.avancarStatus(cartao, new RepositorioCallback<Void>() {
+        FirebaseUser eu = authRepositorio.getUsuarioAtual();
+        if (eu == null) return;
+        repositorio.avancarStatus(cartao, eu.getUid(), meuNome(eu), new RepositorioCallback<Void>() {
             @Override
             public void onSucesso(Void resultado) {
                 // o listener move o cartão sozinho
@@ -88,9 +92,19 @@ public class QuadroViewModel extends ViewModel {
 
             @Override
             public void onErro(Exception e) {
-                mensagemErro.setValue(ErrosFirebase.traduzir(e));
+                // Outra pessoa da logística mexeu antes: o listener já mostra o cartão no lugar certo.
+                mensagemErro.setValue(CartaoRepository.isJaAtualizado(e)
+                        ? R.string.erro_cartao_ja_atualizado
+                        : ErrosFirebase.traduzir(e));
             }
         });
+    }
+
+    /** Nome mostrado no cartão ("Em rota · Fulano"): nome do cadastro, senão o e-mail. */
+    private static String meuNome(FirebaseUser eu) {
+        String nome = eu.getDisplayName();
+        if (nome != null && !nome.trim().isEmpty()) return nome.trim();
+        return eu.getEmail() != null ? eu.getEmail() : "";
     }
 
     /** Item "Sair" do menu (NC1). */

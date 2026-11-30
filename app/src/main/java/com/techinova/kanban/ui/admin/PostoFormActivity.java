@@ -19,6 +19,7 @@ import com.techinova.kanban.model.Insumo;
 import com.techinova.kanban.model.Usuario;
 import com.techinova.kanban.util.NomeUsuario;
 import com.techinova.kanban.ui.auth.LoginActivity;
+import com.techinova.kanban.util.ConfirmacaoSenha;
 import com.techinova.kanban.util.Constantes;
 import com.techinova.kanban.util.InsetsUtil;
 import com.techinova.kanban.util.Validacao;
@@ -216,6 +217,12 @@ public class PostoFormActivity extends AppCompatActivity {
             finish();
         });
 
+        viewModel.getExcluido().observe(this, excluido -> {
+            if (!Boolean.TRUE.equals(excluido)) return;
+            Toast.makeText(this, R.string.msg_posto_excluido, Toast.LENGTH_SHORT).show();
+            finish();
+        });
+
         viewModel.getMensagemErro().observe(this, res -> {
             if (res == null) return;
             Snackbar.make(binding.getRoot(), res, Snackbar.LENGTH_LONG).show();
@@ -225,14 +232,29 @@ public class PostoFormActivity extends AppCompatActivity {
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.menu_principal, menu);
+        // Em edição aparece "Excluir posto"; em posto novo, só "Sair".
+        getMenuInflater().inflate(viewModel.isEdicao() ? R.menu.menu_posto_form : R.menu.menu_principal, menu);
         return true;
+    }
+
+    /** Pede a senha de quem está logado antes de excluir o posto. */
+    private void confirmarExclusao() {
+        String nome = Validacao.texto(binding.tilNomePosto);
+        ConfirmacaoSenha.pedir(this, R.string.dialogo_excluir_posto_titulo,
+                getString(R.string.dialogo_excluir_posto_mensagem,
+                        nome.isEmpty() ? getString(R.string.este_posto) : nome),
+                R.string.btn_excluir,
+                senha -> viewModel.excluir(senha));
     }
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
             getOnBackPressedDispatcher().onBackPressed();
+            return true;
+        }
+        if (item.getItemId() == R.id.acaoExcluirPosto) {
+            confirmarExclusao();
             return true;
         }
         if (item.getItemId() == R.id.acaoSair) {

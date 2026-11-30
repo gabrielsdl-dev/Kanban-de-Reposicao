@@ -41,6 +41,10 @@
             android:exported="false"
             android:parentActivityName=".ui.admin.PostosActivity" />
         <activity
+            android:name=".ui.admin.OperadoresActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.logistica.QuadroActivity" />
+        <activity
             android:name=".ui.admin.CadastrosPendentesActivity"
             android:exported="false"
             android:parentActivityName=".ui.logistica.QuadroActivity" />

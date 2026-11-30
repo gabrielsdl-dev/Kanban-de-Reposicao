@@ -25,7 +25,8 @@ public class AuthViewModel extends ViewModel {
         OPERADOR,            // perfil "operador" com postoId -> OperadorActivity
         LOGISTICA,           // perfil "logistica" -> QuadroActivity
         SEM_PERFIL,          // usuarios/{uid} não existe ou perfil vazio -> mostrar aviso (NC4)
-        OPERADOR_SEM_POSTO   // operador sem postoId -> mostrar aviso
+        OPERADOR_SEM_POSTO,  // operador sem postoId -> mostrar aviso
+        CONTA_EXCLUIDA       // a logística excluiu este colaborador -> mostrar aviso
     }
 
     private final AuthRepository repositorio = new AuthRepository();
@@ -72,7 +73,9 @@ public class AuthViewModel extends ViewModel {
                 carregando.setValue(false);
                 repositorio.sincronizarDados(user, usuario); // nome/e-mail visíveis para a logística
 
-                if (usuario == null || TextUtils.isEmpty(usuario.getPerfil())) {
+                if (usuario != null && usuario.isExcluido()) {
+                    destino.setValue(Destino.CONTA_EXCLUIDA);
+                } else if (usuario == null || TextUtils.isEmpty(usuario.getPerfil())) {
                     destino.setValue(Destino.SEM_PERFIL);
                 } else if (usuario.isLogistica()) {
                     destino.setValue(Destino.LOGISTICA);
@@ -112,10 +115,10 @@ public class AuthViewModel extends ViewModel {
         });
     }
 
-    /** Cadastro (sem perfil! NC4). */
-    public void cadastrar(String nome, String email, String senha) {
+    /** Cadastro (sem perfil! NC4). O perfil escolhido vai só como pedido (perfilSolicitado). */
+    public void cadastrar(String nome, String email, String senha, String perfilSolicitado) {
         carregando.setValue(true);
-        repositorio.cadastrar(nome, email, senha, new RepositorioCallback<FirebaseUser>() {
+        repositorio.cadastrar(nome, email, senha, perfilSolicitado, new RepositorioCallback<FirebaseUser>() {
             @Override
             public void onSucesso(FirebaseUser resultado) {
                 carregando.setValue(false);

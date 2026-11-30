@@ -2,6 +2,7 @@ package com.techinova.kanban.data;
 
 import androidx.annotation.Nullable;
 
+import com.google.firebase.auth.EmailAuthProvider;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.UserProfileChangeRequest;
@@ -41,13 +42,14 @@ public class AuthRepository {
     }
 
     /**
-     * Cadastro com e-mail e senha. NÃO grava perfil (NC4).
+     * Cadastro com e-mail e senha. NÃO grava perfil (NC4): grava só o perfil SOLICITADO,
+     * que a logística confirma (ou não) na tela Cadastros pendentes.
+     * O nome também vai para o Firebase Auth (displayName), usado pelo sincronizarDados.
      *
-     * Atenção: as regras proíbem o app de escrever em usuarios/{uid} (allow write: if false).
-     * Por isso o NOME é guardado no próprio Firebase Auth (displayName). O responsável copia o nome
-     * para o documento usuarios/{uid} quando liberar o perfil pelo console.
+     * @param perfilSolicitado Constantes.PERFIL_OPERADOR ou Constantes.PERFIL_LOGISTICA.
      */
-    public void cadastrar(String nome, String email, String senha, RepositorioCallback<FirebaseUser> callback) {
+    public void cadastrar(String nome, String email, String senha, String perfilSolicitado,
+                          RepositorioCallback<FirebaseUser> callback) {
         auth.createUserWithEmailAndPassword(email, senha)
                 .addOnSuccessListener(result -> {
                     FirebaseUser user = result.getUser();
@@ -62,11 +64,12 @@ public class AuthRepository {
 
                     user.updateProfile(req)
                             .addOnSuccessListener(unused -> {
-                                // Cria usuarios/{uid} só com nome e e-mail (sem perfil = pendente).
+                                // Cria usuarios/{uid} com nome, e-mail e o perfil pedido (sem perfil = pendente).
                                 // Se falhar, não trava o cadastro: o login tenta de novo (sincronizarDados).
                                 Map<String, Object> dados = new HashMap<>();
                                 dados.put(Constantes.CAMPO_NOME, nome);
                                 dados.put(Constantes.CAMPO_EMAIL, email);
+                                dados.put(Constantes.CAMPO_PERFIL_SOLICITADO, perfilSolicitado);
                                 db.collection(Constantes.COL_USUARIOS).document(user.getUid())
                                         .set(dados, SetOptions.merge())
                                         .addOnCompleteListener(t -> callback.onSucesso(user));
@@ -107,6 +110,22 @@ public class AuthRepository {
 
         db.collection(Constantes.COL_USUARIOS).document(user.getUid())
                 .set(dados, SetOptions.merge());
+    }
+
+    /**
+     * Confirma a senha de quem está logado (reautenticação no Firebase Auth).
+     * Usado antes de ações perigosas, como excluir posto ou colaborador.
+     * Senha errada cai no onErro com FirebaseAuthInvalidCredentialsException.
+     */
+    public void confirmarSenha(String senha, RepositorioCallback<Void> callback) {
+        FirebaseUser user = auth.getCurrentUser();
+        if (user == null || user.getEmail() == null) {
+            callback.onErro(new IllegalStateException("Nenhum usuário logado com e-mail."));
+            return;
+        }
+        user.reauthenticate(EmailAuthProvider.getCredential(user.getEmail(), senha))
+                .addOnSuccessListener(unused -> callback.onSucesso(null))
+                .addOnFailureListener(callback::onErro);
     }
 
     /** Sai da conta (item "Sair" do menu, NC1). */

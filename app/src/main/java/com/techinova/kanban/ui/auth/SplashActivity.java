@@ -66,6 +66,12 @@ public class SplashActivity extends AppCompatActivity {
                     binding.txtMensagem.setText(R.string.erro_operador_sem_posto);
                     binding.btnSair.setVisibility(View.VISIBLE);
                     break;
+                case CONTA_EXCLUIDA:
+                    binding.progresso.setVisibility(View.GONE);
+                    binding.txtMensagem.setVisibility(View.VISIBLE);
+                    binding.txtMensagem.setText(R.string.erro_conta_excluida);
+                    binding.btnSair.setVisibility(View.VISIBLE);
+                    break;
             }
         });
 

@@ -16,9 +16,9 @@ import com.techinova.kanban.databinding.ActivityQuadroBinding;
 import com.techinova.kanban.databinding.LayoutCabecalhoColunaBinding;
 import com.techinova.kanban.model.Status;
 import com.techinova.kanban.ui.admin.CadastrosPendentesActivity;
+import com.techinova.kanban.ui.admin.OperadoresActivity;
 import com.techinova.kanban.ui.admin.PostosActivity;
 import com.techinova.kanban.ui.auth.LoginActivity;
-import com.techinova.kanban.ui.chat.ChatActivity;
 import com.techinova.kanban.util.InsetsUtil;
 
 import com.google.android.material.snackbar.Snackbar;
@@ -103,6 +103,10 @@ public class QuadroActivity extends AppCompatActivity {
             startActivity(new Intent(this, PostosActivity.class));
             return true;
         }
+        if (item.getItemId() == R.id.acaoOperadores) {
+            startActivity(new Intent(this, OperadoresActivity.class));
+            return true;
+        }
         if (item.getItemId() == R.id.acaoCadastros) {
             startActivity(new Intent(this, CadastrosPendentesActivity.class));
             return true;
@@ -120,11 +124,6 @@ public class QuadroActivity extends AppCompatActivity {
                         finish();
                     })
                     .show();
-            // TODO APAGAR A FUNÇÃO DEPOIS DO TESTE
-            startActivity(new Intent(this, ChatActivity.class));
-                        
-            // TODO [NC1] Diálogo de confirmação -> viewModel.sair() -> LoginActivity
-            //  (FLAG_ACTIVITY_NEW_TASK | FLAG_ACTIVITY_CLEAR_TASK) e finish().
             return true;
         }
         return super.onOptionsItemSelected(item);

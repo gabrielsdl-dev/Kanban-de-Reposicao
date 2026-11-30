@@ -7,14 +7,16 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.techinova.kanban.R;
 import com.techinova.kanban.databinding.ItemCadastroPendenteBinding;
 import com.techinova.kanban.model.Usuario;
+import com.techinova.kanban.util.Constantes;
 import com.techinova.kanban.util.NomeUsuario;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** Cadastros pendentes (item_cadastro_pendente.xml), com botão Liberar. */
+/** Cadastros pendentes (item_cadastro_pendente.xml), com o perfil pedido e o botão Liberar. */
 public class CadastrosPendentesAdapter extends RecyclerView.Adapter<CadastrosPendentesAdapter.ViewHolder> {
 
     public interface OnLiberarListener {
@@ -57,6 +59,18 @@ public class CadastrosPendentesAdapter extends RecyclerView.Adapter<CadastrosPen
         } else {
             b.txtEmailUsuario.setVisibility(View.GONE);
         }
+
+        // Perfil que a pessoa pediu no cadastro (contas antigas não têm)
+        int rotulo;
+        if (Constantes.PERFIL_LOGISTICA.equals(u.getPerfilSolicitado())) {
+            rotulo = R.string.perfil_logistica;
+        } else if (Constantes.PERFIL_OPERADOR.equals(u.getPerfilSolicitado())) {
+            rotulo = R.string.perfil_operador;
+        } else {
+            rotulo = R.string.perfil_nao_informado;
+        }
+        b.txtPerfilSolicitado.setText(b.getRoot().getContext().getString(
+                R.string.pendente_perfil_pedido, b.getRoot().getContext().getString(rotulo)));
 
         b.btnLiberar.setOnClickListener(v -> {
             if (listener != null) listener.onLiberar(u);

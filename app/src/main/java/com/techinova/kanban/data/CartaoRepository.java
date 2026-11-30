@@ -16,7 +16,9 @@ import com.techinova.kanban.util.Constantes;
 import com.google.firebase.firestore.FieldValue; //Ele é o import responsável por informar ao Firestore gravar a hora do servidor
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * C2-C6: cartões de reposição (coleção "cartoes") e histórico ("historico").
@@ -138,23 +140,52 @@ public class CartaoRepository {
 
     /**
      * C4 + C6: logística move o cartão para a próxima coluna e grava o horário da mudança.
-     *  aberto  -> em_rota  : grava emRotaEm
+     *  aberto  -> em_rota  : grava emRotaEm + quem pegou o pedido (emRotaPor / emRotaPorNome)
      *  em_rota -> entregue : grava entregueEm
      *  entregue            : não faz nada (só o operador encerra, em confirmar()).
+     *
+     * Com TRANSAÇÃO, porque várias pessoas da logística olham o mesmo quadro: lê o status ATUAL
+     * no servidor e só grava se ainda for o que esta tela mostrava. Se outra pessoa já mexeu
+     * (ou o operador já encerrou), lança ABORTED com MSG_CARTAO_JA_ATUALIZADO e nada é gravado.
+     *
+     * @param meuUid  uid de quem está logado (vai em emRotaPor)
+     * @param meuNome nome de quem está logado (vai em emRotaPorNome, mostrado no cartão)
      */
-    public void avancarStatus(Cartao cartao, RepositorioCallback<Void> callback) {
-        String proximo = Status.proximo(cartao.getStatus());
+    public void avancarStatus(Cartao cartao, String meuUid, String meuNome, RepositorioCallback<Void> callback) {
+        String statusNaTela = cartao.getStatus();
+        String proximo = Status.proximo(statusNaTela);
         if(proximo == null) return; //Confere se já foi entregue, caso sim, não tem para onde mais avançar o cartão
 
-        String campoHorario = Status.EM_ROTA.equals(proximo)
-               ? Constantes.CAMPO_EM_ROTA_EM
-               : Constantes.CAMPO_ENTREGUE_EM;
+        DocumentReference ref = db.collection(Constantes.COL_CARTOES).document(cartao.getId());
 
-        db.collection(Constantes.COL_CARTOES).document(cartao.getId())
-                .update(Constantes.CAMPO_STATUS, proximo,
-                        campoHorario, FieldValue.serverTimestamp())
+        db.runTransaction((Transaction.Function<Void>) transaction -> {
+                    DocumentSnapshot atual = transaction.get(ref);
+                    if (!atual.exists() || !statusNaTela.equals(atual.getString(Constantes.CAMPO_STATUS))) {
+                        throw new FirebaseFirestoreException(
+                                Constantes.MSG_CARTAO_JA_ATUALIZADO,
+                                FirebaseFirestoreException.Code.ABORTED);
+                    }
+
+                    Map<String, Object> dados = new HashMap<>();
+                    dados.put(Constantes.CAMPO_STATUS, proximo);
+                    if (Status.EM_ROTA.equals(proximo)) {
+                        dados.put(Constantes.CAMPO_EM_ROTA_EM, FieldValue.serverTimestamp());
+                        dados.put(Constantes.CAMPO_EM_ROTA_POR, meuUid);
+                        dados.put(Constantes.CAMPO_EM_ROTA_POR_NOME, meuNome);
+                    } else {
+                        dados.put(Constantes.CAMPO_ENTREGUE_EM, FieldValue.serverTimestamp());
+                    }
+                    transaction.update(ref, dados);
+                    return null;
+                })
                 .addOnSuccessListener(x -> callback.onSucesso(null))
                 .addOnFailureListener(callback::onErro);
+    }
+
+    /** O erro veio de outra pessoa ter mexido no cartão antes (ver avancarStatus). */
+    public static boolean isJaAtualizado(Exception e) {
+        return e instanceof FirebaseFirestoreException
+                && ((FirebaseFirestoreException) e).getCode() == FirebaseFirestoreException.Code.ABORTED;
     }
 
     /**

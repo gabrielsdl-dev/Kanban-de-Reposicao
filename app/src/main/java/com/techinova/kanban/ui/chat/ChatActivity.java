@@ -1,7 +1,9 @@
 package com.techinova.kanban.ui.chat;
 
 import android.os.Bundle;
+import android.view.MenuItem;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
@@ -54,6 +56,9 @@ public class ChatActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
         InsetsUtil.aplicar(binding.getRoot(), binding.appBar);
         setSupportActionBar(binding.toolbar);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
 
         FirebaseUser usuario = FirebaseAuth.getInstance().getCurrentUser();
         ChatHistorico.prepararPara(usuario != null ? usuario.getUid() : null);
@@ -306,5 +311,15 @@ public class ChatActivity extends AppCompatActivity {
         if (adapter.getItemCount() > 0) {
             binding.rvMensagens.scrollToPosition(adapter.ultimaPosicao());
         }
+    }
+
+    // Seta de voltar da toolbar: volta para a tela que abriu o chat.
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == android.R.id.home) {
+            getOnBackPressedDispatcher().onBackPressed();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 }

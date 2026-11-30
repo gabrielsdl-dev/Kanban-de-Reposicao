@@ -39,6 +39,9 @@ public class Cartao {
     private Timestamp abertoEm;
     private Timestamp emRotaEm;
     private Timestamp entregueEm;
+    /** Quem da logística colocou em rota (uid e nome), para os colegas saberem quem está atendendo. */
+    private String emRotaPor;
+    private String emRotaPorNome;
 
     /** Construtor vazio obrigatório para o Firestore. */
     public Cartao() {
@@ -74,6 +77,8 @@ public class Cartao {
         dados.put(Constantes.CAMPO_ABERTO_EM, abertoEm);
         dados.put(Constantes.CAMPO_EM_ROTA_EM, emRotaEm);
         dados.put(Constantes.CAMPO_ENTREGUE_EM, entregueEm);
+        dados.put(Constantes.CAMPO_EM_ROTA_POR, emRotaPor);
+        dados.put(Constantes.CAMPO_EM_ROTA_POR_NOME, emRotaPorNome);
         dados.put(Constantes.CAMPO_CONCLUIDO_EM, FieldValue.serverTimestamp());
         return dados;
     }
@@ -172,5 +177,21 @@ public class Cartao {
 
     public void setEntregueEm(Timestamp entregueEm) {
         this.entregueEm = entregueEm;
+    }
+
+    public String getEmRotaPor() {
+        return emRotaPor;
+    }
+
+    public void setEmRotaPor(String emRotaPor) {
+        this.emRotaPor = emRotaPor;
+    }
+
+    public String getEmRotaPorNome() {
+        return emRotaPorNome;
+    }
+
+    public void setEmRotaPorNome(String emRotaPorNome) {
+        this.emRotaPorNome = emRotaPorNome;
     }
 }

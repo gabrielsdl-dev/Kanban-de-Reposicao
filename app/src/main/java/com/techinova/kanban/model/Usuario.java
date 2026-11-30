@@ -7,8 +7,10 @@ import com.techinova.kanban.util.Constantes;
 /**
  * Documento usuarios/{uid}.
  * - nome/email: gravados pelo próprio usuário no cadastro (e no login, se faltarem).
- * - perfil: "logistica" só pelo console; "operador" pode ser liberado pela logística no app.
- * - Sem perfil = cadastro pendente de liberação.
+ * - perfilSolicitado: o que a pessoa escolheu no cadastro ("operador" ou "logistica"). É só um pedido.
+ * - perfil: quem libera é a logística (Cadastros pendentes) ou o console. O próprio usuário nunca grava.
+ * - Sem perfil (e não excluído) = cadastro pendente de liberação.
+ * - excluido: a logística excluiu o colaborador (com confirmação de senha). Ele não entra mais no app.
  */
 public class Usuario {
 
@@ -17,7 +19,9 @@ public class Usuario {
     private String nome;
     private String email;
     private String perfil;   // "operador" ou "logistica"
+    private String perfilSolicitado; // pedido no cadastro
     private String postoId;  // só para operador; a logística vincula pelo formulário do posto
+    private boolean excluido;
 
     /** Construtor vazio obrigatório para o Firestore (toObject). */
     public Usuario() {
@@ -45,10 +49,32 @@ public class Usuario {
         return null;
     }
 
-    /** Cadastro feito, mas perfil ainda não liberado. */
+    /** Cadastro feito, mas perfil ainda não liberado (e não foi excluído). */
     @Exclude
     public boolean isPendente() {
-        return perfil == null || perfil.trim().isEmpty();
+        return !excluido && (perfil == null || perfil.trim().isEmpty());
+    }
+
+    public String getPerfilSolicitado() {
+        return perfilSolicitado;
+    }
+
+    public void setPerfilSolicitado(String perfilSolicitado) {
+        this.perfilSolicitado = perfilSolicitado;
+    }
+
+    /** Pediu o perfil "logistica" no cadastro. */
+    @Exclude
+    public boolean isSolicitouLogistica() {
+        return Constantes.PERFIL_LOGISTICA.equals(perfilSolicitado);
+    }
+
+    public boolean isExcluido() {
+        return excluido;
+    }
+
+    public void setExcluido(boolean excluido) {
+        this.excluido = excluido;
     }
 
     public String getUid() {

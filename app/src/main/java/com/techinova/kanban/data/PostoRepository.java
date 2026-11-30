@@ -2,8 +2,11 @@ package com.techinova.kanban.data;
 
 import androidx.annotation.Nullable;
 
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
+import com.google.firebase.firestore.WriteBatch;
 import com.techinova.kanban.model.Insumo;
 import com.techinova.kanban.model.Posto;
 import com.techinova.kanban.util.Constantes;
@@ -68,6 +71,49 @@ public class PostoRepository {
                     .addOnSuccessListener(unused -> callback.onSucesso(null))
                     .addOnFailureListener(callback::onErro);
         }
+    }
+
+    /** Recusa de exclusão: o posto ainda tem pedidos (cartões) em andamento. */
+    public static class PostoComPedidosException extends Exception {
+        public PostoComPedidosException() {
+            super("O posto tem pedidos em andamento");
+        }
+    }
+
+    /**
+     * Exclui o posto. A tela confirma a senha ANTES de chamar este método.
+     *  1. Se ainda houver cartões do posto (aberto, em rota ou entregue sem confirmação),
+     *     recusa com PostoComPedidosException, para nenhum pedido ficar órfão.
+     *  2. Num único batch: apaga o posto e desvincula os operadores que estavam nele
+     *     (senão ficariam com um postoId que não existe mais).
+     * O histórico não é apagado: ele já guarda o nome do posto.
+     */
+    public void excluir(String postoId, RepositorioCallback<Void> callback) {
+        db.collection(Constantes.COL_CARTOES)
+                .whereEqualTo(Constantes.CAMPO_POSTO_ID, postoId)
+                .limit(1)
+                .get()
+                .addOnSuccessListener(cartoes -> {
+                    if (!cartoes.isEmpty()) {
+                        callback.onErro(new PostoComPedidosException());
+                        return;
+                    }
+                    db.collection(Constantes.COL_USUARIOS)
+                            .whereEqualTo(Constantes.CAMPO_POSTO_ID, postoId)
+                            .get()
+                            .addOnSuccessListener(operadores -> {
+                                WriteBatch batch = db.batch();
+                                for (DocumentSnapshot doc : operadores.getDocuments()) {
+                                    batch.update(doc.getReference(), Constantes.CAMPO_POSTO_ID, FieldValue.delete());
+                                }
+                                batch.delete(db.collection(Constantes.COL_POSTOS).document(postoId));
+                                batch.commit()
+                                        .addOnSuccessListener(unused -> callback.onSucesso(null))
+                                        .addOnFailureListener(callback::onErro);
+                            })
+                            .addOnFailureListener(callback::onErro);
+                })
+                .addOnFailureListener(callback::onErro);
     }
 
     /** Busca um posto pelo id (formulário de edição e tela Novo cartão do operador). */

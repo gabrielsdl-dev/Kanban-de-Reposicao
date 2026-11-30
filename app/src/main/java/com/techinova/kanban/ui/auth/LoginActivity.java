@@ -87,6 +87,7 @@ public class LoginActivity extends AppCompatActivity {
                     break;
                 case SEM_PERFIL:
                 case OPERADOR_SEM_POSTO:
+                case CONTA_EXCLUIDA:
                     intent = new Intent(this, SplashActivity.class);
                     break;
                 case LOGIN:

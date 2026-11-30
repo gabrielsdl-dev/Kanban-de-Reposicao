@@ -13,6 +13,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.snackbar.Snackbar;
 import com.techinova.kanban.R;
 import com.techinova.kanban.databinding.ActivityCadastroBinding;
+import com.techinova.kanban.util.Constantes;
 import com.techinova.kanban.util.InsetsUtil;
 import com.techinova.kanban.util.Validacao;
 
@@ -45,7 +46,10 @@ public class CadastroActivity extends AppCompatActivity {
                     & Validacao.email(binding.tilEmail)
                     & Validacao.senha(binding.tilSenha)
                     & Validacao.senhasIguais(binding.tilSenha, binding.tilConfirmarSenha);
-            if (!ok) return;
+
+            String perfilSolicitado = perfilEscolhido();
+            binding.txtErroPerfil.setVisibility(perfilSolicitado == null ? View.VISIBLE : View.GONE);
+            if (!ok || perfilSolicitado == null) return;
 
             String nome = Validacao.texto(binding.tilNome);
             String email = Validacao.texto(binding.tilEmail);
@@ -53,8 +57,20 @@ public class CadastroActivity extends AppCompatActivity {
                     ? binding.tilSenha.getEditText().getText().toString()
                     : "";
 
-            viewModel.cadastrar(nome, email, senha);
+            viewModel.cadastrar(nome, email, senha, perfilSolicitado);
         });
+
+        binding.grupoPerfil.addOnButtonCheckedListener((grupo, id, marcado) -> {
+            if (marcado) binding.txtErroPerfil.setVisibility(View.GONE);
+        });
+    }
+
+    /** Perfil marcado no seletor, ou null se a pessoa ainda não escolheu. */
+    private String perfilEscolhido() {
+        int id = binding.grupoPerfil.getCheckedButtonId();
+        if (id == R.id.btnPerfilOperador) return Constantes.PERFIL_OPERADOR;
+        if (id == R.id.btnPerfilLogistica) return Constantes.PERFIL_LOGISTICA;
+        return null;
     }
 
     private void observarViewModel() {

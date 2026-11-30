@@ -35,12 +35,18 @@
     <string name="hint_nome">Nome completo</string>
     <string name="hint_confirmar_senha">Confirmar senha</string>
     <string name="btn_cadastrar">Criar conta</string>
-    <string name="cadastro_aviso_perfil">Seu perfil (operador de linha ou logística) é liberado pelo responsável depois do cadastro. Até lá, você não consegue usar o app.</string>
+    <string name="cadastro_aviso_perfil">O perfil escolhido é só um pedido: a logística confirma depois do cadastro. Até lá, você não consegue usar o app.</string>
     <string name="msg_conta_criada">Conta criada! Aguarde o responsável liberar o seu perfil.</string>
+    <string name="cadastro_pergunta_perfil">Você vai usar o app como:</string>
+    <string name="perfil_operador">Operador de linha</string>
+    <string name="perfil_logistica">Logística</string>
+    <string name="perfil_nao_informado">não informado</string>
+    <string name="erro_escolha_perfil">Escolha se você é operador de linha ou da logística</string>
 
     <!-- Splash (NC1, NC4) -->
     <string name="erro_perfil_nao_liberado">Seu perfil ainda não foi liberado pelo responsável.</string>
     <string name="erro_operador_sem_posto">Seu usuário não está vinculado a nenhum posto. Fale com o responsável.</string>
+    <string name="erro_conta_excluida">Seu acesso foi removido pela logística. Fale com o responsável.</string>
 
     <!-- Postos (C1) -->
     <string name="postos_titulo">Postos de trabalho</string>
@@ -64,6 +70,20 @@
     <string name="btn_salvar">Salvar</string>
     <string name="msg_posto_salvo">Posto salvo com sucesso</string>
 
+    <!-- Exclusão de posto (com senha) -->
+    <string name="menu_excluir_posto">Excluir posto</string>
+    <string name="dialogo_excluir_posto_titulo">Excluir posto?</string>
+    <string name="dialogo_excluir_posto_mensagem">%1$s será excluído e os operadores dele ficarão sem posto. O histórico de pedidos é mantido.\n\nDigite a sua senha para confirmar.</string>
+    <string name="este_posto">Este posto</string>
+    <string name="msg_posto_excluido">Posto excluído</string>
+    <string name="erro_posto_com_pedidos">Este posto tem pedidos em andamento. Conclua os pedidos antes de excluir.</string>
+
+    <!-- Confirmação por senha -->
+    <string name="hint_sua_senha">Sua senha</string>
+    <string name="erro_senha_incorreta">Senha incorreta. Nada foi alterado.</string>
+    <string name="btn_excluir">Excluir</string>
+    <string name="fechar">Fechar</string>
+
     <!-- Operadores do posto (vínculo feito pela logística) -->
     <string name="posto_form_operadores">Operadores deste posto</string>
     <string name="posto_form_sem_operadores">Nenhum operador vinculado.</string>
@@ -78,7 +98,7 @@
     <string name="dialogo_desvincular_titulo">Desvincular operador?</string>
     <string name="dialogo_desvincular_mensagem">%1$s ficará sem posto e não conseguirá abrir pedidos até ser vinculado de novo.</string>
     <string name="btn_desvincular">Desvincular</string>
-    <string name="msg_nenhum_operador_disponivel">Nenhum outro operador cadastrado. O perfil "operador" é liberado pelo console.</string>
+    <string name="msg_nenhum_operador_disponivel">Nenhum outro operador cadastrado. Libere novos operadores em Cadastros pendentes.</string>
     <string name="msg_operador_vinculado">Operador vinculado ao posto</string>
     <string name="msg_operador_desvinculado">Operador desvinculado</string>
     <string name="cd_icone_operador">Ícone de operador</string>
@@ -95,6 +115,38 @@
     <string name="opcao_posto_depois">Escolher o posto depois</string>
     <string name="msg_cadastro_liberado_com_posto">Operador liberado e vinculado ao posto</string>
     <string name="msg_cadastro_liberado_sem_posto">Operador liberado. Vincule um posto pelo formulário do posto.</string>
+    <string name="pendente_perfil_pedido">Pediu: %1$s</string>
+    <string name="sufixo_perfil_pedido">(pedido)</string>
+    <string name="dialogo_acao_pendente_titulo">Cadastro de %1$s</string>
+    <string name="opcao_liberar_operador">Liberar como operador</string>
+    <string name="opcao_liberar_logistica">Liberar como logística</string>
+    <string name="opcao_recusar_cadastro">Recusar cadastro</string>
+    <string name="dialogo_liberar_logistica_titulo">Liberar como logística?</string>
+    <string name="dialogo_liberar_logistica_mensagem">%1$s terá acesso total: quadro, postos, operadores e exclusões.\n\nDigite a sua senha para confirmar.</string>
+    <string name="msg_cadastro_liberado_logistica">Cadastro liberado como logística</string>
+    <string name="dialogo_recusar_titulo">Recusar cadastro?</string>
+    <string name="dialogo_recusar_mensagem">%1$s não conseguirá usar o app e não voltará para esta lista.\n\nDigite a sua senha para confirmar.</string>
+    <string name="btn_recusar">Recusar</string>
+    <string name="msg_cadastro_recusado">Cadastro recusado</string>
+
+    <!-- Lista de operadores -->
+    <string name="menu_operadores">Operadores</string>
+    <string name="operadores_titulo">Operadores</string>
+    <string name="hint_buscar_operador">Buscar por nome ou e-mail</string>
+    <string name="filtro_todos">Todos</string>
+    <string name="filtro_sem_posto">Sem posto</string>
+    <string name="operador_sem_posto">Sem posto</string>
+    <string name="operadores_vazio">Nenhum operador cadastrado</string>
+    <string name="operadores_vazio_dica">Libere novos operadores em Cadastros pendentes.</string>
+    <string name="operadores_nada_encontrado">Nenhum operador encontrado</string>
+    <string name="operadores_nada_encontrado_dica">Tente outro nome ou mude o filtro.</string>
+    <string name="detalhe_operador_mensagem">E-mail: %1$s\nPosto: %2$s</string>
+    <string name="btn_trocar_posto">Trocar posto</string>
+    <string name="dialogo_trocar_posto_titulo">Posto de %1$s</string>
+    <string name="opcao_sem_posto">Sem posto</string>
+    <string name="dialogo_excluir_operador_titulo">Excluir operador?</string>
+    <string name="dialogo_excluir_operador_mensagem">%1$s perde o acesso ao app e sai do posto. Os pedidos que ele já abriu continuam no quadro.\n\nDigite a sua senha para confirmar.</string>
+    <string name="msg_operador_excluido">Operador excluído</string>
 
     <!-- Operador (C2, C5) -->
     <string name="operador_titulo">Meus pedidos</string>
@@ -129,6 +181,9 @@
     <string name="btn_saiu_entrega">Saiu para entrega</string>
     <string name="btn_marcar_entregue">Marcar entregue</string>
     <string name="aguardando_confirmacao">Aguardando confirmação do operador</string>
+    <string name="cartao_em_rota_por">Em rota · %1$s</string>
+    <string name="cartao_atendido_por">Atendido por %1$s</string>
+    <string name="erro_cartao_ja_atualizado">Este pedido já foi atualizado por outra pessoa da logística. O quadro já mostra a situação atual.</string>
 
     <!-- Status do cartão -->
     <string name="status_aberto">Aberto</string>

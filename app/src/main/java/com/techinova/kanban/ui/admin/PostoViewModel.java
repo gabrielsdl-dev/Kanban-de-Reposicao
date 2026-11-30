@@ -12,6 +12,7 @@ import com.techinova.kanban.data.PostoRepository;
 import com.techinova.kanban.data.RepositorioCallback;
 import com.techinova.kanban.model.Insumo;
 import com.techinova.kanban.model.Posto;
+import com.techinova.kanban.util.ConfirmacaoSenha;
 import com.techinova.kanban.util.ErrosFirebase;
 
 import java.util.ArrayList;
@@ -43,6 +44,11 @@ public class PostoViewModel extends ViewModel {
     private final MutableLiveData<Boolean> carregando = new MutableLiveData<>(false);
     private final MutableLiveData<Integer> mensagemErro = new MutableLiveData<>();
     private final MutableLiveData<Boolean> salvo = new MutableLiveData<>(false);
+    private final MutableLiveData<Boolean> excluido = new MutableLiveData<>(false);
+
+    public LiveData<Boolean> getExcluido() {
+        return excluido;
+    }
 
     public LiveData<List<Posto>> getPostos() {
         return postos;
@@ -192,6 +198,30 @@ public class PostoViewModel extends ViewModel {
                 mensagemErro.setValue(ErrosFirebase.traduzir(e));
             }
         });
+    }
+
+    /**
+     * Exclui o posto em edição, depois de conferir a senha de quem está logado.
+     * Recusa se o posto ainda tiver pedidos em andamento; desvincula os operadores do posto.
+     */
+    public void excluir(String senha) {
+        if (postoIdEmEdicao == null) return;
+        ConfirmacaoSenha.executar(authRepositorio, senha, carregando, mensagemErro, () ->
+                repositorio.excluir(postoIdEmEdicao, new RepositorioCallback<Void>() {
+                    @Override
+                    public void onSucesso(Void resultado) {
+                        carregando.setValue(false);
+                        excluido.setValue(true);
+                    }
+
+                    @Override
+                    public void onErro(Exception e) {
+                        carregando.setValue(false);
+                        mensagemErro.setValue(e instanceof PostoRepository.PostoComPedidosException
+                                ? R.string.erro_posto_com_pedidos
+                                : ErrosFirebase.traduzir(e));
+                    }
+                }));
     }
 
     /** Item "Sair" do menu (NC1). */

@@ -15,8 +15,9 @@ import java.util.Map;
 
 /**
  * Ações da logística sobre usuarios/{uid}:
- *  - liberar um cadastro pendente como "operador" (perfil "logistica" continua só pelo console);
- *  - vincular/desvincular um operador a um posto (campo postoId).
+ *  - liberar um cadastro pendente como "operador" ou "logistica";
+ *  - vincular/desvincular um operador a um posto (campo postoId);
+ *  - excluir (bloquear) um colaborador.
  */
 public class UsuarioRepository {
 
@@ -70,7 +71,7 @@ public class UsuarioRepository {
     }
 
     /**
-     * Libera o cadastro como OPERADOR (perfil "logistica" continua só pelo console).
+     * Libera o cadastro como OPERADOR.
      *
      * @param postoId posto já escolhido, ou null para vincular depois.
      */
@@ -78,6 +79,42 @@ public class UsuarioRepository {
         Map<String, Object> dados = new HashMap<>();
         dados.put(Constantes.CAMPO_PERFIL, Constantes.PERFIL_OPERADOR);
         if (postoId != null) dados.put(Constantes.CAMPO_POSTO_ID, postoId);
+
+        db.collection(Constantes.COL_USUARIOS)
+                .document(uid)
+                .update(dados)
+                .addOnSuccessListener(unused -> callback.onSucesso(null))
+                .addOnFailureListener(callback::onErro);
+    }
+
+    /**
+     * Libera o cadastro como LOGÍSTICA. Só deve ser chamado depois de confirmar a senha
+     * de quem está liberando (a tela pede), porque dá acesso total ao app.
+     */
+    public void liberarLogistica(String uid, RepositorioCallback<Void> callback) {
+        db.collection(Constantes.COL_USUARIOS)
+                .document(uid)
+                .update(Constantes.CAMPO_PERFIL, Constantes.PERFIL_LOGISTICA)
+                .addOnSuccessListener(unused -> callback.onSucesso(null))
+                .addOnFailureListener(callback::onErro);
+    }
+
+    /**
+     * "Exclui" o colaborador (operador ou cadastro pendente): tira o perfil e o posto e marca
+     * excluido = true, guardando quem excluiu e quando.
+     *
+     * Por que não apagar o documento? O app não consegue apagar a conta de OUTRA pessoa no
+     * Firebase Auth. Se só o documento sumisse, no próximo login ele seria recriado e a pessoa
+     * voltaria para "cadastros pendentes". Com a marca, ela fica bloqueada (e as regras impedem
+     * que ela mesma tire a marca).
+     */
+    public void excluirColaborador(String uid, String excluidoPorUid, RepositorioCallback<Void> callback) {
+        Map<String, Object> dados = new HashMap<>();
+        dados.put(Constantes.CAMPO_EXCLUIDO, true);
+        dados.put(Constantes.CAMPO_EXCLUIDO_POR, excluidoPorUid);
+        dados.put(Constantes.CAMPO_EXCLUIDO_EM, FieldValue.serverTimestamp());
+        dados.put(Constantes.CAMPO_PERFIL, FieldValue.delete());
+        dados.put(Constantes.CAMPO_POSTO_ID, FieldValue.delete());
 
         db.collection(Constantes.COL_USUARIOS)
                 .document(uid)

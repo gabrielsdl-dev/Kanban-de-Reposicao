@@ -20,6 +20,12 @@ public final class Constantes {
     public static final String CAMPO_PERFIL = "perfil";
     public static final String CAMPO_POSTO_ID = "postoId";
     public static final String CAMPO_EMAIL = "email";
+    /** Perfil que a pessoa pediu no cadastro (a logística decide se libera). */
+    public static final String CAMPO_PERFIL_SOLICITADO = "perfilSolicitado";
+    /** Colaborador excluído pela logística: não volta para cadastros pendentes nem entra no app. */
+    public static final String CAMPO_EXCLUIDO = "excluido";
+    public static final String CAMPO_EXCLUIDO_POR = "excluidoPor";
+    public static final String CAMPO_EXCLUIDO_EM = "excluidoEm";
 
     // ---- Campos de postos/{postoId} ----
     public static final String CAMPO_INSUMOS = "insumos";
@@ -36,10 +42,13 @@ public final class Constantes {
     public static final String CAMPO_ABERTO_POR = "abertoPor";
     public static final String CAMPO_ABERTO_EM = "abertoEm";
     public static final String CAMPO_EM_ROTA_EM = "emRotaEm";
+    /** uid e nome de quem da logística colocou o cartão em rota (quem está atendendo). */
+    public static final String CAMPO_EM_ROTA_POR = "emRotaPor";
+    public static final String CAMPO_EM_ROTA_POR_NOME = "emRotaPorNome";
     public static final String CAMPO_ENTREGUE_EM = "entregueEm";
     public static final String CAMPO_CONCLUIDO_EM = "concluidoEm";
 
-    // ---- Perfis (definidos pelo console, NC4) ----
+    // ---- Perfis (pedidos no cadastro, liberados pela logística ou pelo console, NC4) ----
     public static final String PERFIL_OPERADOR = "operador";
     public static final String PERFIL_LOGISTICA = "logistica";
 
@@ -58,4 +67,6 @@ public final class Constantes {
     public static final String SEPARADOR_ID_CARTAO = "_";
     /** Mensagem técnica da exceção de cartão duplicado (a mensagem ao usuário vem de strings.xml). */
     public static final String MSG_CARTAO_DUPLICADO = "Já existe um pedido em andamento para este insumo";
+    /** Mensagem técnica quando outra pessoa da logística já mexeu no cartão (a mensagem ao usuário vem de strings.xml). */
+    public static final String MSG_CARTAO_JA_ATUALIZADO = "O cartão já foi atualizado por outra pessoa";
 }
