@@ -2,8 +2,10 @@ package com.techinova.kanban.data;
 
 import androidx.annotation.Nullable;
 
+import com.google.firebase.Timestamp;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FieldValue; //Ele é o import responsável por informar ao Firestore gravar a hora do servidor
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FirebaseFirestoreException;
 import com.google.firebase.firestore.ListenerRegistration;
@@ -13,9 +15,9 @@ import com.google.firebase.firestore.WriteBatch;
 import com.techinova.kanban.model.Cartao;
 import com.techinova.kanban.model.Status;
 import com.techinova.kanban.util.Constantes;
-import com.google.firebase.firestore.FieldValue; //Ele é o import responsável por informar ao Firestore gravar a hora do servidor
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -211,6 +213,37 @@ public class CartaoRepository {
 
         batch.commit()
                 .addOnSuccessListener(x -> callback.onSucesso(null))
+                .addOnFailureListener(callback::onErro);
+    }
+
+    /**
+     * Chat: pedidos já concluídos do posto (coleção "historico"), os 10 mais recentes.
+     * Filtra só por postoId (índice automático) e ordena no app pela data de conclusão,
+     * assim não precisa criar índice composto novo.
+     * As regras do Firestore precisam deixar o operador do posto LER o historico.
+     */
+    public void buscarHistoricoDoPosto(String postoId, RepositorioCallback<List<Cartao>> callback) {
+        db.collection(Constantes.COL_HISTORICO)
+                .whereEqualTo(Constantes.CAMPO_POSTO_ID, postoId)
+                .get()
+                .addOnSuccessListener(snap -> {
+                    List<DocumentSnapshot> docs = new ArrayList<>(snap.getDocuments());
+                    // mais recente primeiro, pela data de conclusão
+                    Collections.sort(docs, (a, b) -> {
+                        Timestamp ta = a.getTimestamp(Constantes.CAMPO_CONCLUIDO_EM);
+                        Timestamp tb = b.getTimestamp(Constantes.CAMPO_CONCLUIDO_EM);
+                        if (ta == null && tb == null) return 0;
+                        if (ta == null) return 1;
+                        if (tb == null) return -1;
+                        return tb.compareTo(ta);
+                    });
+                    List<Cartao> lista = new ArrayList<>();
+                    for (int i = 0; i < docs.size() && i < 10; i++) {
+                        Cartao c = docs.get(i).toObject(Cartao.class);
+                        if (c != null) lista.add(c);
+                    }
+                    callback.onSucesso(lista);
+                })
                 .addOnFailureListener(callback::onErro);
     }
 }

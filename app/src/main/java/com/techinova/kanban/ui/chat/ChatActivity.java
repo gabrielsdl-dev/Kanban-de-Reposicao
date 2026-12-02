@@ -1,6 +1,7 @@
 package com.techinova.kanban.ui.chat;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.view.MenuItem;
 
 import androidx.annotation.NonNull;
@@ -21,6 +22,8 @@ import com.google.firebase.ai.type.GenerateContentResponse;
 import com.google.firebase.ai.type.GenerativeBackend;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.techinova.kanban.data.CartaoRepository;
+import com.techinova.kanban.data.RepositorioCallback;
 import com.techinova.kanban.databinding.ActivityChatBinding;
 import com.techinova.kanban.model.Cartao;
 import com.techinova.kanban.model.Insumo;
@@ -35,6 +38,7 @@ import com.techinova.kanban.util.Constantes;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ChatActivity extends AppCompatActivity {
@@ -47,6 +51,9 @@ public class ChatActivity extends AppCompatActivity {
     private GenerativeModelFutures modelo;
     private OperadorViewModel viewModel;
     private boolean aguardandoPedido = false;
+
+    /** Pedidos já concluídos do posto (coleção historico), usados só como contexto do bot. */
+    private List<Cartao> historicoPedidos = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -87,7 +94,9 @@ public class ChatActivity extends AppCompatActivity {
 
     private void observarViewModel() {
         viewModel.getPosto().observe(this, posto -> {
-            if (posto != null) viewModel.ouvirCartoes(posto.getId());
+            if (posto == null) return;
+            viewModel.ouvirCartoes(posto.getId());
+            carregarHistorico(posto.getId());
         });
 
         viewModel.getPedidoAberto().observe(this, aberto -> {
@@ -110,13 +119,32 @@ public class ChatActivity extends AppCompatActivity {
     protected void onStart() {
         super.onStart();
         Posto posto = viewModel.getPosto().getValue();
-        if (posto != null) viewModel.ouvirCartoes(posto.getId());
+        if (posto != null) {
+            viewModel.ouvirCartoes(posto.getId());
+            carregarHistorico(posto.getId()); // atualiza se algo foi confirmado enquanto o chat estava fechado
+        }
     }
 
     @Override
     protected void onStop() {
         super.onStop();
         viewModel.pararDeOuvirCartoes();
+    }
+
+    /** Busca os pedidos já concluídos do posto. Se falhar, o chat segue normal, sem histórico. */
+    private void carregarHistorico(String postoId) {
+        new CartaoRepository().buscarHistoricoDoPosto(postoId,
+                new RepositorioCallback<List<Cartao>>() {
+                    @Override
+                    public void onSucesso(List<Cartao> lista) {
+                        historicoPedidos = lista != null ? lista : new ArrayList<>();
+                    }
+
+                    @Override
+                    public void onErro(Exception e) {
+                        Log.w("Chat", "Sem histórico de pedidos: " + e.getMessage());
+                    }
+                });
     }
 
     private void enviar() {
@@ -191,6 +219,19 @@ public class ChatActivity extends AppCompatActivity {
             for (Cartao c : cartoes) {
                 sb.append("- ").append(c.getInsumoNome())
                         .append(" | status: ").append(getString(Status.rotulo(c.getStatus())))
+                        .append(" | urgência ").append(c.getUrgencia())
+                        .append(" | aberto ").append(TempoUtil.formatarDecorrido(this, c.getAbertoEm()))
+                        .append("\n");
+            }
+        }
+
+        sb.append("\nPedidos já concluídos, do mais recente ao mais antigo ")
+                .append("(use para responder sobre pedidos antigos; eles NÃO bloqueiam novos pedidos):\n");
+        if (historicoPedidos.isEmpty()) {
+            sb.append("(nenhum)\n");
+        } else {
+            for (Cartao c : historicoPedidos) {
+                sb.append("- ").append(c.getInsumoNome())
                         .append(" | urgência ").append(c.getUrgencia())
                         .append(" | aberto ").append(TempoUtil.formatarDecorrido(this, c.getAbertoEm()))
                         .append("\n");
